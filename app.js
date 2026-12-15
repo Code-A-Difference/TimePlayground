@@ -215,12 +215,13 @@ $('try-again').addEventListener('click',()=>{resetExplore();focusHeading('round-
 document.querySelectorAll('[data-direction]').forEach(button=>button.addEventListener('click',()=>steer(Number(button.dataset.direction))));
 $('snake-turn').addEventListener('click',()=>{if(experiment.status==='running')snake.clockwise();});
 document.addEventListener('keydown',event=>{
- if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)||event.target.isContentEditable)return;
- if(event.key==='Escape'){if(mode==='focus'){event.preventDefault();pause();}else if(mode==='explore'){event.preventDefault();pauseRound();}return;}
+ if(event.ctrlKey||event.metaKey||event.altKey||['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)||event.target.isContentEditable)return;
+ if(event.key==='Escape'){if(event.repeat)return;if(mode==='focus'){event.preventDefault();pause();}else if(mode==='explore'){event.preventDefault();pauseRound();}return;}
  if(mode!=='explore'||experiment.round!=='play'||experiment.status!=='running')return;
  const direction={ArrowRight:0,d:0,D:0,ArrowDown:1,s:1,S:1,ArrowLeft:2,a:2,A:2,ArrowUp:3,w:3,W:3}[event.key];
- if(direction!==undefined){event.preventDefault();steer(direction);}
- else if(event.code==='Space'&&(event.target===document.body||event.target===document.documentElement||event.target.closest('.snake-stage'))){event.preventDefault();snake.clockwise();}
+ // A held key turns once, but must still not scroll the page or press a button
+ if(direction!==undefined){event.preventDefault();if(!event.repeat)steer(direction);}
+ else if(event.code==='Space'&&(event.target===document.body||event.target===document.documentElement||event.target.closest('.snake-stage'))){event.preventDefault();if(!event.repeat)snake.clockwise();}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='focus'&&state.status==='running')pause('Paused while you were away. Resume whenever you like.');else if(mode==='explore')pauseRound('Paused while you were away. Resume whenever you like.');}});
 window.addEventListener('pagehide',()=>{if(mode==='focus')pause('');else if(mode==='explore')pauseRound();clearRoundWork();});
